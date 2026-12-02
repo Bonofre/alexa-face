@@ -1,30 +1,65 @@
-# Alexa Face
+# 🤖 Alexa Face · Asistente IoT con emociones y cámara de seguridad
 
-Una "cara" animada con emociones para una pantalla OLED conectada a un ESP8266/ESP32, más un script de cámara de seguridad que detecta movimiento y avisa por correo.
+![MicroPython](https://img.shields.io/badge/MicroPython-2B2728?logo=micropython&logoColor=white)
+![ESP8266/ESP32](https://img.shields.io/badge/ESP8266_/_ESP32-E7352C?logo=espressif&logoColor=white)
+![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)
+![OpenCV](https://img.shields.io/badge/OpenCV-5C3EE8?logo=opencv&logoColor=white)
 
-## Objetivo
-Proyecto de laboratorio para practicar **IoT, MicroPython y visión por computador**: un pequeño asistente con expresiones que reacciona a lo que pasa en casa.
+Una **cara animada con emociones** que vive en una pantalla OLED conectada a un microcontrolador, más una **cámara de seguridad** en Python que detecta movimiento, graba un clip, lo envía por correo y hace que la cara reaccione.
 
-## Cómo funciona
+---
 
-### 1. La cara (`main.py`, MicroPython)
-- Dibuja ojos y boca en una pantalla **OLED SSD1306 128×64** por I2C.
-- Tiene 8 estados: `idle`, `feliz`, `triste`, `enojado`, `sorprendido`, `aburrido`, `pensando` y `hablando`.
-- Hace gestos solos: parpadea, mira a los lados y bosteza.
-- Se conecta al WiFi y levanta un **mini servidor web**: desde el navegador (o con un `POST /<estado>`) se le cambia la emoción.
+## 🎯 Objetivo
 
-### 2. Cámara de seguridad (`camara_seguridad.py`, Python + OpenCV)
-- Lee una cámara y **detecta movimiento** comparando cuadros.
-- Al detectar algo, **graba un clip** y lo **envía por correo** (SMTP).
-- Avisa al ESP para que la cara cambie de expresión.
+Proyecto de laboratorio para unir tres mundos: **hardware (IoT), visión por computador y redes**. Dos programas que corren en equipos distintos se comunican por WiFi y reaccionan a lo que pasa en la casa.
 
-## Configuración
+## 🏗️ Cómo se conecta todo
+
+```mermaid
+flowchart LR
+    CAM[📷 Cámara] --> PY[camara_seguridad.py<br/>OpenCV en el PC]
+    PY -->|movimiento detectado| CLIP[Graba un clip]
+    CLIP -->|SMTP| MAIL[📧 Correo con el video]
+    PY -->|HTTP POST /estado| ESP[ESP8266 / ESP32<br/>main.py · MicroPython]
+    ESP --> OLED[🖥️ Pantalla OLED<br/>128×64]
+    WEB[🌐 Navegador] -->|botones| ESP
+```
+
+## ✨ Funcionalidades
+
+### La cara (`main.py`, MicroPython)
+- Dibuja ojos y boca en una pantalla **OLED SSD1306 de 128×64** por I2C.
+- **8 emociones**: `idle`, `feliz`, `triste`, `enojado`, `sorprendido`, `aburrido`, `pensando` y `hablando`.
+- **Vida propia**: parpadea, mira a los lados y bosteza al azar.
+- Levanta un **mini servidor web**: desde el navegador, o con un `POST /<emoción>`, se le cambia el estado.
+
+### La cámara (`camara_seguridad.py`, Python)
+- **Detecta movimiento** comparando cuadros consecutivos con OpenCV.
+- **Graba un clip** del evento y lo **envía por correo** como adjunto.
+- **Avisa al ESP** para que la cara cambie de expresión.
+- Se apaga de forma ordenada (manejo de señales) y deja registro de cada evento.
+
+## 🔧 Hardware
+
+- ESP8266 o ESP32 con MicroPython
+- Pantalla OLED SSD1306 128×64 (I2C: SCL → GPIO5, SDA → GPIO4)
+- Cualquier cámara USB o webcam para el PC
+
+## 🚀 Puesta en marcha
+
 ```bash
 cp config.example.py config.py   # WiFi del ESP
 cp .env.example .env             # correo y cámara
 ```
+
 Variables de `.env`: `SMTP_USER`, `SMTP_PASS`, `EMAIL_TO`, `CAMERA_SOURCE`, `ESP_IP`.
 
-## Uso
-- Copiar `main.py`, `config.py` y la librería `ssd1306.py` al ESP (por ejemplo con Thonny o `mpremote`).
-- En el PC: `pip install opencv-python` y `python camara_seguridad.py`.
+1. Copiar `main.py`, `config.py` y la librería `ssd1306.py` al ESP (con Thonny o `mpremote`).
+2. En el PC:
+   ```bash
+   pip install opencv-python
+   python camara_seguridad.py
+   ```
+
+---
+Desarrollado por **Brayan Onofre Calle** · [Portafolio](https://bonofreproyectos.cl)
