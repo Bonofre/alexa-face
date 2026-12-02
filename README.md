@@ -60,6 +60,3 @@ Variables de `.env`: `SMTP_USER`, `SMTP_PASS`, `EMAIL_TO`, `CAMERA_SOURCE`, `ESP
    pip install opencv-python
    python camara_seguridad.py
    ```
-
----
-Desarrollado por **Brayan Onofre Calle** · [Portafolio](https://bonofreproyectos.cl)
